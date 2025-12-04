@@ -1,43 +1,38 @@
 pipeline {
- agent any
---ou--
- agent {
- node {
- label 'build'
- }
- }
- tools {
- maven 'M2_HOME'
- }
- options {
- --Timeout counter starts after agent is allocated--
- timeout(time: 1, unit: 'SECONDS')
- }
- environment {
- APP_ENV = "DEV"
- }
- stages {
- stage('Code Checkout') {
- steps {
- git branch: 'master',
- url: 'https://github.com/sirine000/Devops.git'
- }
- }
- stage('Code Build') {
- steps {
- sh 'mvn install -Dmaven.test.skip=true'
- }
- }
- }
- post {
- always {
- echo "======always======"
- }
- success {
- echo "=====pipeline executed successfully ====="
- }
- failure {
- echo "======pipeline execution failed======"
- }
- }
- }
+    agent any
+
+    tools {
+        jdk 'JAVA_HOME'       
+        maven 'M2_HOME'       
+    }
+
+    triggers {
+        pollSCM('H/5 * * * *') 
+    }
+
+    stages {
+        stage('Checkout') {
+            steps {
+              
+                git branch: 'master',
+                    url: 'https://github.com/sirine000/Devops.git'
+            }
+        }
+
+        stage('Clean & Build') {
+            steps {
+              
+                sh 'mvn clean install'
+            }
+        }
+    }
+
+    post {
+        success {
+            echo 'Build terminé avec succès !'
+        }
+        failure {
+            echo 'Le build a échoué.'
+        }
+    }
+}
